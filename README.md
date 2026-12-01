@@ -53,19 +53,19 @@ render.yaml     One-click deploy on Render
 
 ## Download the app
 
-**[⬇ Download SafeTrack for Android](https://github.com/CollectingMetrics/safetrack/releases/latest/download/SafeTrack.apk)**
+**[⬇ Download SafeTrack for Android](https://github.com/CollectingMetrics/paxos/releases/latest/download/SafeTrack.apk)**
 
 Open the link on an Android 8+ phone, tap the downloaded file and allow the install. The app walks you through the
 rest. If something gets in the way (Xiaomi battery settings, "unknown apps"), see
 [installing the app](docs/android-release.md#installing-the-app-for-users). All versions and checksums are on the
-[releases page](https://github.com/CollectingMetrics/safetrack/releases).
+[releases page](https://github.com/CollectingMetrics/paxos/releases).
 
 ## Run it locally
 
 You need **Node.js 24**, **Docker Desktop** and **Git**. Everything works the same on Windows, macOS and Linux.
 
 ```bash
-git clone https://github.com/CollectingMetrics/safetrack.git safetrack
+git clone https://github.com/CollectingMetrics/paxos.git safetrack
 cd safetrack
 cp apps/api/.env.example apps/api/.env       # Windows: copy apps\api\.env.example apps\api\.env
 ```
@@ -134,6 +134,12 @@ quiet period can take up to a minute; the phone keeps retrying and offers SMS me
 Bug reports, fixes and improvements are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up, the
 project's rules, and how to open a pull request. Everyone taking part is expected to follow the
 [code of conduct](CODE_OF_CONDUCT.md).
+
+## About the name
+
+The repository is named after Paxos, Leslie Lamport's algorithm for getting machines to agree even when messages
+are lost, delayed or arrive out of order. An SOS has to get through under exactly those conditions. The app itself
+is called SafeTrack.
 
 ## License
 

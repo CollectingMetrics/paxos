@@ -6,7 +6,7 @@ publishing it.
 ## Installing the app (for users)
 
 1. On the Android phone, tap
-   **[Download SafeTrack](https://github.com/CollectingMetrics/safetrack/releases/latest/download/SafeTrack.apk)**.
+   **[Download SafeTrack](https://github.com/CollectingMetrics/paxos/releases/latest/download/SafeTrack.apk)**.
    This link always gets the newest version.
 2. Open the downloaded file. Android asks to allow installs from your browser or file manager: allow it, go back
    and tap **Install**.
