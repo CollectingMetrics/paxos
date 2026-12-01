@@ -1,0 +1,25 @@
+# Normalize line endings so the repo works the same on Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Run inside Linux containers / Gradle on every OS: must stay LF even on a Windows checkout.
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Windows-only launchers need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+*.keystore binary
+*.docx binary
+*.pdf binary

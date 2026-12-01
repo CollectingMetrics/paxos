@@ -1,0 +1,13 @@
+{
+  // PF-21 / CR-31: production build → dist/ (run with `node dist/server.js`). Typecheck stays on tsconfig.json.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true,
+    "declaration": false,
+    "incremental": false
+  },
+  "include": ["src"]
+}

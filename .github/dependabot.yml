@@ -1,0 +1,18 @@
+# Security fixes only. `open-pull-requests-limit: 0` turns off routine version-bump pull requests, while Dependabot
+# still opens a pull request when a dependency has a known vulnerability (enable "Dependabot security updates" in
+# the repository settings). Upgrade versions deliberately instead: `npm outdated` per app, and
+# `npx expo install --fix` for the Android app, whose versions are pinned to the Expo SDK.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /apps/api
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: npm
+    directory: /apps/mobile
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0

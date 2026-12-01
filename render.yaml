@@ -1,0 +1,38 @@
+# Render Blueprint: one Docker web service (API + dashboard). Database = Neon (set DATABASE_URL in the dashboard).
+# Free plan: Render has no preDeployCommand on free instances, so migrations + the create-only seed run
+# at boot (MIGRATE_ON_BOOT=true, scripts/start.sh); both are no-ops when nothing changed.
+# On a paid plan: uncomment preDeployCommand and set MIGRATE_ON_BOOT=false.
+services:
+  - type: web
+    name: safetrack
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    numInstances: 1 # Telegram long polling, in-memory rate limits and the login guard assume ONE instance
+ # preDeployCommand: sh scripts/predeploy.sh
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MIGRATE_ON_BOOT
+        value: "true"
+      - key: SOS_GRACE_SECONDS
+        value: "5"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_CERT # optional: your database provider's CA (PEM); turns on certificate verification
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: SEED_RESPONDER_EMAIL
+        sync: false
+      - key: SEED_RESPONDER_PASSWORD
+        sync: false

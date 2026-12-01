@@ -1,0 +1,412 @@
+/* Beacon: the SafeTrack web design system v2.
+ * This file is the ONLY place raw colours may appear. Pages use the semantic utilities below
+ * (bg-surface, text-fg-muted, bg-sos …); the raw Tailwind palette is switched off.
+ * Token NAMES (--st-*) are a contract with the map module (components/map/**, map.css): keep them stable. */
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+
+/* ── Theme switch ──────────────────────────────────────────────────────────────
+ * <html data-theme="dark"> responder dashboard, login, 404 (default) = Night
+ * <html data-theme="system"> guardian page: follows prefers-color-scheme
+ * <html data-theme="light"> forced Day
+ * Tokens use light-dark(Day, Night), so each one is declared once and follows `color-scheme`. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ── Colour tokens: light-dark(Day, Night) ── */
+:root {
+  /* neutrals */
+  --st-bg: light-dark(#f2f4f7, #121a26);
+  --st-surface: light-dark(#ffffff, #18212f);
+  --st-surface-raised: light-dark(#e9edf2, #202b3b);
+  --st-surface-overlay: light-dark(#ffffff, #283547);
+  --st-border: light-dark(#dce2ea, #2b3747);
+  --st-border-strong: light-dark(#8391a5, #5e6e85);
+
+  /* text */
+  --st-fg: light-dark(#0f1826, #eef2f7);
+  --st-fg-muted: light-dark(#4a5568, #a9b4c4);
+  --st-fg-subtle: light-dark(#667085, #8390a6);
+  --st-fg-inverse: light-dark(#ffffff, #0e1526);
+  --st-on-fill: #ffffff;
+
+  /* action (primary button fill) */
+  --st-action-primary: light-dark(#3651d4, #8fa8ff);
+  --st-action-primary-pressed: light-dark(#2b43b8, #7a93f0);
+  --st-fg-on-primary: light-dark(#ffffff, #0e1526);
+  --st-primary: var(--st-action-primary);
+  --st-primary-pressed: var(--st-action-primary-pressed);
+
+  /* accent: periwinkle (links, focus, selection, EN_ROUTE) */
+  --st-accent: light-dark(#3651d4, #8fa8ff);
+  --st-accent-soft: light-dark(#e7ebfc, #1e2a4d);
+  --st-accent-glow: light-dark(rgba(54, 81, 212, 0.2), rgba(143, 168, 255, 0.3));
+
+  /* sos: signal red (a person may be in danger) */
+  --st-sos: light-dark(#c81830, #e0263f);
+  --st-sos-pressed: light-dark(#a51227, #c21c34);
+  --st-sos-fg: light-dark(#c81830, #ff6f7d);
+  --st-sos-soft: light-dark(#fde9ec, #3a1621);
+  --st-sos-glow: light-dark(rgba(200, 24, 48, 0.22), rgba(224, 38, 63, 0.35));
+  --st-sos-surface: #3b0b16;
+  --st-sos-fg-secondary: #f7c6cd;
+
+  /* success: haven teal (RESOLVED, delivered, sharing live) */
+  --st-success: light-dark(#0a7a67, #3dd6b8);
+  --st-success-fill: #0a7a67;
+  --st-success-soft: light-dark(#e1f5f0, #123a36);
+  --st-success-glow: light-dark(rgba(10, 122, 103, 0.2), rgba(61, 214, 184, 0.3));
+
+  /* warning: lantern amber (ACKNOWLEDGED, offline, problems) */
+  --st-warning: light-dark(#985800, #ffb547);
+  --st-warning-soft: light-dark(#fff2dc, #3a2e17);
+  --st-warning-glow: light-dark(rgba(152, 88, 0, 0.2), rgba(255, 181, 71, 0.3));
+
+  --st-scrim: light-dark(rgba(15, 24, 38, 0.4), rgba(6, 10, 16, 0.66));
+  --st-shadow: light-dark(rgba(15, 24, 38, 0.12), rgba(0, 0, 0, 0.35));
+  --st-map-trail: light-dark(#3651d4, #8fa8ff);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-bg: var(--st-bg);
+  --color-surface: var(--st-surface);
+  --color-surface-raised: var(--st-surface-raised);
+  --color-surface-overlay: var(--st-surface-overlay);
+  --color-line: var(--st-border);
+  --color-line-strong: var(--st-border-strong);
+
+  --color-fg: var(--st-fg);
+  --color-fg-muted: var(--st-fg-muted);
+  --color-fg-subtle: var(--st-fg-subtle);
+  --color-fg-inverse: var(--st-fg-inverse);
+  --color-fg-on-primary: var(--st-fg-on-primary);
+  --color-on-fill: var(--st-on-fill);
+
+  --color-primary: var(--st-action-primary);
+  --color-primary-pressed: var(--st-action-primary-pressed);
+  --color-accent: var(--st-accent);
+  --color-accent-soft: var(--st-accent-soft);
+
+  --color-sos: var(--st-sos);
+  --color-sos-pressed: var(--st-sos-pressed);
+  --color-sos-fg: var(--st-sos-fg);
+  --color-sos-soft: var(--st-sos-soft);
+  --color-sos-surface: var(--st-sos-surface);
+  --color-sos-fg-secondary: var(--st-sos-fg-secondary);
+
+  --color-success: var(--st-success);
+  --color-success-fill: var(--st-success-fill);
+  --color-success-soft: var(--st-success-soft);
+  --color-warning: var(--st-warning);
+  --color-warning-soft: var(--st-warning-soft);
+
+  --color-scrim: var(--st-scrim);
+}
+
+@theme {
+  /* Typography: Bricolage Grotesque (display) · Instrument Sans (UI) · JetBrains Mono (coordinates/ids only). */
+  --font-display:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-sans:
+    "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-*: initial;
+  --text-display: 40px;
+  --text-display--line-height: 44px;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+  --text-countdown: 120px;
+  --text-countdown--line-height: 120px;
+  --text-countdown--font-weight: 700;
+  --text-title1: 30px;
+  --text-title1--line-height: 36px;
+  --text-title1--font-weight: 700;
+  --text-title1--letter-spacing: -0.02em;
+  --text-title2: 22px;
+  --text-title2--line-height: 28px;
+  --text-title2--font-weight: 600;
+  --text-title2--letter-spacing: -0.01em;
+  --text-timer: 26px;
+  --text-timer--line-height: 30px;
+  --text-timer--font-weight: 600;
+  --text-timer--letter-spacing: -0.01em;
+  --text-headline: 17px;
+  --text-headline--line-height: 22px;
+  --text-headline--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-strong: 16px;
+  --text-body-strong--line-height: 24px;
+  --text-body-strong--font-weight: 500;
+  --text-button: 16px;
+  --text-button--line-height: 20px;
+  --text-button--font-weight: 600;
+  --text-button-sm: 15px;
+  --text-button-sm--line-height: 20px;
+  --text-button-sm--font-weight: 600;
+  --text-subhead: 14px;
+  --text-subhead--line-height: 20px;
+  --text-footnote: 13px;
+  --text-footnote--line-height: 18px;
+  --text-footnote--font-weight: 500;
+  --text-micro: 12px;
+  --text-micro--line-height: 16px;
+  --text-micro--font-weight: 600;
+
+  /* Radii by hierarchy */
+  --radius-*: initial;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-control: 14px;
+  --radius-input: 14px; /* legacy alias of control (map.css) */
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --radius-full: 9999px;
+
+  /* Elevation: Night = tone steps; overlays get the shadow token. */
+  --shadow-*: initial;
+  --shadow-overlay: 0 12px 32px var(--st-shadow);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --animate-enter: enter 220ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-sheet: sheet 320ms cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+/* Beacon pulse: rings scale 1 → 1.12 and fade, 2400 ms. */
+@keyframes beacon-ring {
+  0% {
+    transform: scale(1);
+    opacity: var(--ring-o, 0.4);
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+/* Legacy halo (map markers until the map module moves to the Beacon ring). */
+@keyframes sos-halo {
+  0% {
+    transform: scale(0.42);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+@keyframes halo-dot {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+
+/* ── Base ── */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  html {
+    background: var(--st-bg);
+    color: var(--st-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--st-bg);
+    color: var(--st-fg);
+  }
+ * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--st-border-strong) transparent;
+  }
+  ::selection {
+    background: var(--st-accent-soft);
+    color: var(--st-fg);
+  }
+  /* One visible focus ring everywhere: 2 px accent, 2 px offset. */
+  :focus-visible {
+    outline: 2px solid var(--st-accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: var(--st-scrim);
+  }
+}
+
+/* Bricolage display face, optical size follows the rendered size. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+/* tabular numerals on every time, count, distance and percentage */
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Map/overlay HUD surface (: the only blur in the product). */
+@utility hud {
+  background: color-mix(in srgb, var(--st-surface-overlay) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--st-border);
+  box-shadow: var(--shadow-overlay);
+}
+
+/* ── Beacon (CSS version for non-map uses; see components/ui/Beacon.tsx) ──
+ * --beacon-core sets the core diameter; rings sit at 1.35 / 1.7 / 2.1× at 40 / 22 / 10 % alpha. */
+.st-beacon {
+  --beacon-core: 24px;
+  --beacon-tone: var(--st-fg-subtle);
+  --beacon-glow: transparent;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--beacon-core) * 2.1);
+  height: calc(var(--beacon-core) * 2.1);
+  flex: none;
+}
+.st-beacon[data-tone="sos"] {
+  --beacon-tone: var(--st-sos);
+  --beacon-glow: var(--st-sos-glow);
+}
+.st-beacon[data-tone="success"] {
+  --beacon-tone: var(--st-success);
+  --beacon-glow: var(--st-success-glow);
+}
+.st-beacon[data-tone="warning"] {
+  --beacon-tone: var(--st-warning);
+  --beacon-glow: var(--st-warning-glow);
+}
+.st-beacon[data-tone="accent"] {
+  --beacon-tone: var(--st-accent);
+  --beacon-glow: var(--st-accent-glow);
+}
+.st-beacon > * {
+  grid-area: 1 / 1;
+}
+.st-beacon__glow {
+  width: calc(var(--beacon-core) * 2.1);
+  height: calc(var(--beacon-core) * 2.1);
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--beacon-glow), transparent);
+}
+.st-beacon__ring {
+  border-radius: 9999px;
+  border: 1.5px solid var(--beacon-tone);
+  opacity: var(--ring-o);
+}
+.st-beacon__ring[data-r="1"] {
+  --ring-o: 0.4;
+  width: calc(var(--beacon-core) * 1.35);
+  height: calc(var(--beacon-core) * 1.35);
+}
+.st-beacon__ring[data-r="2"] {
+  --ring-o: 0.22;
+  width: calc(var(--beacon-core) * 1.7);
+  height: calc(var(--beacon-core) * 1.7);
+}
+.st-beacon__ring[data-r="3"] {
+  --ring-o: 0.1;
+  width: calc(var(--beacon-core) * 2.1);
+  height: calc(var(--beacon-core) * 2.1);
+}
+.st-beacon__core {
+  width: var(--beacon-core);
+  height: var(--beacon-core);
+  border-radius: 9999px;
+  background: var(--beacon-tone);
+  color: var(--st-on-fill);
+  display: grid;
+  place-items: center;
+}
+.st-beacon[data-hollow] .st-beacon__core {
+  background: var(--st-surface);
+  border: 1.5px solid var(--beacon-tone);
+  color: var(--beacon-tone);
+}
+
+/* Small inline status dot carrying the same halo (queue rows). */
+.st-halo-dot {
+  position: relative;
+}
+.st-halo-dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid currentColor;
+  opacity: 0;
+}
+
+/* Stillness: the ONE perpetual animation in the product, only for an unacknowledged SOS. */
+@media (prefers-reduced-motion: no-preference) {
+  .st-beacon[data-pulse] .st-beacon__ring {
+    animation: beacon-ring 2400ms cubic-bezier(0.2, 0, 0, 1) infinite;
+  }
+  .st-beacon[data-pulse] .st-beacon__ring[data-r="2"] {
+    animation-delay: 300ms;
+  }
+  .st-beacon[data-pulse] .st-beacon__ring[data-r="3"] {
+    animation-delay: 600ms;
+  }
+  .st-pin__halo {
+    animation: sos-halo 2400ms cubic-bezier(0.2, 0, 0, 1) infinite;
+  }
+  .st-halo-dot::after {
+    animation: halo-dot 2400ms cubic-bezier(0.2, 0, 0, 1) infinite;
+  }
+}
+
+/* Reduced motion: no transitions, no entrances, no loops. */
+@media (prefers-reduced-motion: reduce) {
+ *,
+ *::before,
+ *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

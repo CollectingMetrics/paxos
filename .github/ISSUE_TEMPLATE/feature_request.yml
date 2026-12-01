@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve, and for whom?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you suggest?
+  - type: textarea
+    id: safety
+    attributes:
+      label: Could this affect an SOS or someone's privacy?
+      description: For example, could it delay an alert, or reveal a location to someone new?

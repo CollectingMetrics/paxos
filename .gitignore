@@ -1,0 +1,44 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+apps/api/src/generated/
+# Expo / Android
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# Browser automation output (may contain share URLs)
+.playwright-mcp/
+
+# Keys, certificates and cloud credentials: never commit them, at any level of the tree
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.crt
+*.cer
+google-services.json
+GoogleService-Info.plist
+credentials.json
+service-account*.json
+secrets.*
+.env.*.local
+
+# Deployment notes and password files (strictly git-ignored)
+docs/Notes for deployment*/
+# Password notes (not source files such as passwords.ts)
+*[Pp]assword*.txt
+*[Pp]assword*.md
+*[Pp]assword*.rtf
+*[Pp]assword*.csv
+*[Pp]assword*.docx

@@ -1,0 +1,5 @@
+User-agent: *
+# Guardian live links and the responder dashboard are private.
+Disallow: /t/
+Disallow: /dashboard
+Disallow: /api/

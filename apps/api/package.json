@@ -1,0 +1,68 @@
+{
+  "name": "@safetrack/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "start:dev": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:seed:prod": "node dist/seed.js",
+    "db:studio": "prisma studio",
+    "db:verify-invariants": "tsx scripts/verify-schema-invariants.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.6",
+    "express": "~5.2",
+    "express-rate-limit": "~8.7",
+    "grammy": "~1.46",
+    "helmet": "~8.3",
+    "jose": "~6.2",
+    "pg": "^8.23.1",
+    "pino": "~10.4",
+    "pino-http": "~11.0",
+    "prisma": "~7.10",
+    "socket.io": "~4.8",
+    "tsx": "~4.23",
+    "zod": "~4.6"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.8.1",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.1",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "fast-check": "^4.11.0",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.1",
+    "typescript": "~6.0",
+    "vitest": "^5.0.3"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "fsevents": false
+  },
+  "overrides": {
+    "effect": "^3.22.5"
+  }
+}

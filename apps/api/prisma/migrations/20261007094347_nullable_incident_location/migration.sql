@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Incident" ALTER COLUMN "startLat" DROP NOT NULL,
+ALTER COLUMN "startLng" DROP NOT NULL;

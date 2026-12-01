@@ -1,0 +1,164 @@
+// SafeTrack data model
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  // Compiled `node dist/` needs explicit ESM extensions in the generated client's imports.
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  RESPONDER
+}
+
+enum IncidentStatus {
+  PENDING
+  ACTIVE
+  ACKNOWLEDGED
+  EN_ROUTE
+  RESOLVED
+  CANCELLED
+}
+
+enum NotifStatus {
+  SENT
+  FAILED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  phone        String    @unique
+  email        String?   @unique
+  passwordHash String
+  role         Role      @default(USER)
+  lastLat      Float?
+  lastLng      Float?
+  lastAccuracy Float?
+  lastBattery  Int?
+  lastAt       DateTime? // recordedAt of the newest point (monotonic guard)
+  tokenVersion Int       @default(0) // JWT claim `tv`; bump to revoke every issued token
+  createdAt    DateTime  @default(now())
+
+  guardians Guardian[]
+  incidents Incident[]
+  points    LocationPoint[]
+  shares    ShareSession[]
+}
+
+model Guardian {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  name           String
+  phone          String? // used by the phone-side SMS fallback
+  linkToken      String    @unique // t.me/<bot>?start=<linkToken>
+  linkExpiresAt  DateTime? // single-use, 24 h. null = no usable link (already used, or linked)
+  telegramChatId String? // set when the guardian taps Start
+  telegramName   String? // Telegram display name of the linked chat, so the user can confirm who linked
+  linkedAt       DateTime?
+  createdAt      DateTime  @default(now())
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@index([userId])
+}
+
+model LocationPoint {
+  id         String   @id @db.Uuid // generated on the phone → idempotent
+  userId     String   @db.Uuid
+  incidentId String?  @db.Uuid
+  lat        Float
+  lng        Float
+  accuracy   Float?
+  battery    Int?
+  recordedAt DateTime
+  receivedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+  @@index([incidentId, recordedAt])
+}
+
+model ShareSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  incidentId String?   @unique @db.Uuid
+  tokenHash  String    @unique // sha256(token); the raw token only lives in the URL
+  tokenEnc   String? // incident shares only: AES-256-GCM sealed token so alerts can be re-sent after a restart
+  expiresAt  DateTime
+  endedAt    DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Incident {
+  id             String         @id @db.Uuid // generated on the phone → idempotent
+  userId         String         @db.Uuid
+  status         IncidentStatus @default(PENDING)
+  trigger        String         @default("APP_BUTTON")
+  startLat       Float?
+  startLng       Float?
+  triggeredAt    DateTime
+  graceUntil     DateTime
+  activatedAt    DateTime?
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  responderId    String?        @db.Uuid
+  responderName  String?
+  outcome        String? // SAFE | ASSISTED | FALSE_ALARM | ESCALATED_112
+  dispatchedAt   DateTime? // set once guardian dispatch finished; live + null = recovery sweep picks it up
+  dispatchClaimedAt DateTime? // dispatch lease, so two sweeps/processes never alert the same guardians twice
+  createdAt      DateTime       @default(now())
+
+  user          User            @relation(fields: [userId], references: [id])
+  events        IncidentEvent[]
+  notifications Notification[]
+
+  @@index([status, graceUntil])
+  // currentIncidentOf / attach / retention purge; responder open-queue ordering.
+  // The raw partial unique index `incident_one_open_per_user` (migration 20261007063952) is NOT in this
+  // file: Prisma can't express it. Never let a generated migration drop it.
+  @@index([userId, resolvedAt])
+  @@index([status, activatedAt])
+}
+
+model IncidentEvent {
+  id         Int      @id @default(autoincrement())
+  incidentId String   @db.Uuid
+  type       String // CREATED ACTIVATED CANCELLED ACKNOWLEDGED EN_ROUTE NOTE RESOLVED NOTIFIED NOTIFY_FAILED ESCALATED DISPATCHED NO_GUARDIAN_REACHABLE RETRIGGERED
+  actor      String // USER | RESPONDER:<name> | SYSTEM
+  note       String?
+  at         DateTime @default(now())
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, at])
+}
+
+model Notification {
+  id         String      @id @default(uuid()) @db.Uuid
+  incidentId String      @db.Uuid
+  guardianId String?     @db.Uuid // null once the guardian was deleted; the row (delivery audit) stays
+  guardianName String    @default("") // snapshot at send time
+  channel    String      @default("TELEGRAM")
+  status     NotifStatus
+  attempts   Int         @default(1)
+  lastError  String?
+  sentAt     DateTime    @default(now())
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  guardian Guardian? @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+
+  @@unique([incidentId, guardianId, channel])
+  @@index([guardianId]) // FK used by ON DELETE SET NULL
+}

@@ -1,0 +1,32 @@
+{
+  "name": "safetrack",
+  "private": true,
+  "description": "SafeTrack — cloud-based women safety & tracking system (root scripts only; each app has its own package.json)",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "setup": "npm ci --prefix apps/api && npm ci --prefix apps/web && npm run db:up && npm run db:migrate && npm run db:seed",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:deploy --prefix apps/api && npm run db:generate --prefix apps/api",
+    "db:seed": "npm run db:seed --prefix apps/api",
+    "db:reset": "docker compose down -v && npm run db:up && npm run db:migrate && npm run db:seed",
+    "db:studio": "npm run db:studio --prefix apps/api",
+    "dev:api": "npm run dev --prefix apps/api",
+    "dev:web": "npm run dev --prefix apps/web",
+    "dev": "node scripts/dev.mjs",
+    "phone:connect": "adb reverse tcp:3000 tcp:3000 && adb reverse tcp:8081 tcp:8081 && adb devices",
+    "phone": "npm run phone:connect && npm run android --prefix apps/mobile",
+    "phone:build:standalone": "npm run build:apk --prefix apps/mobile",
+    "phone:build:prod": "npm run build:apk:prod --prefix apps/mobile",
+    "phone:build:cloud": "npm run build:apk:cloud --prefix apps/mobile",
+    "phone:build:testing": "npm run build:apk:testing --prefix apps/mobile",
+    "phone:install:standalone": "adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk",
+    "typecheck": "npm run typecheck --prefix apps/api && npm run typecheck --prefix apps/web",
+    "test": "npm test --prefix apps/api",
+    "simulate:incident": "npx --prefix apps/api tsx scripts/simulate-incident.ts",
+    "smoke:cloud": "npx --prefix apps/api tsx apps/api/scripts/cloud-smoke.ts",
+    "bench:api": "node scripts/bench-api.mjs http://localhost:3000",
+    "telegram:check": "npx --prefix apps/api tsx apps/api/scripts/telegram-check.ts",
+    "prod:local": "docker compose --profile prod up --build"
+  }
+}

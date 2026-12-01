@@ -1,0 +1,331 @@
+/* Map styles: loaded with LiveMap, after maplibre-gl.css, so these overrides win the cascade.
+ * Beacon (DESIGN_SYSTEM,,). Colours come only from the --st-* tokens in index.css (fallbacks are
+ * colour-mix() of tokens, never raw values). The map wrapper sets `color-scheme` to the map's theme, so
+ * light-dark() tokens resolve to the basemap's scheme, not the page's.
+ * Marker classes are `st-mk*` (index.css owns `.st-beacon*` for non-map uses). */
+
+.st-map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--st-bg);
+  font-family: var(--font-sans, inherit);
+  --hud-surface: color-mix(in srgb, var(--st-surface-overlay) 88%, transparent);
+  --hud-shadow: var(--shadow-overlay, 0 12px 32px var(--st-shadow));
+}
+.st-map__canvas {
+  width: 100%;
+  height: 100%;
+}
+.maplibregl-map {
+  background: var(--st-bg);
+  font: inherit;
+}
+.maplibregl-canvas:focus-visible,
+.maplibregl-map:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: -2px;
+}
+
+/* ── HUD (top-right): one blurred column, nothing overlaps ── */
+.st-hud {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.st-hud > * {
+  pointer-events: auto;
+}
+.st-hud__group {
+  display: flex;
+  flex-direction: column;
+  background: var(--hud-surface);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--st-border);
+  border-radius: 14px;
+  box-shadow: var(--hud-shadow);
+  overflow: hidden;
+}
+.st-hud__btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--st-fg);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.st-hud__btn + .st-hud__btn {
+  border-top: 1px solid var(--st-border);
+}
+.st-hud__btn:hover {
+  background: var(--st-surface-raised);
+}
+.st-hud__btn:focus-visible,
+.st-hud__chip:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: -2px;
+}
+.st-hud__btn svg {
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.st-hud__btn.is-rotated svg {
+  color: var(--st-accent);
+}
+.st-hud__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  font: 600 14px/20px var(--font-sans, inherit);
+  color: var(--st-fg);
+  background: var(--hud-surface);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--st-border);
+  box-shadow: var(--hud-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.st-hud__chip svg {
+  color: var(--st-accent);
+}
+.st-hud__chip--action {
+  background: var(--st-accent);
+  border-color: transparent;
+  color: var(--st-fg-inverse);
+}
+.st-hud__chip--action svg {
+  color: currentColor;
+}
+@media (max-width: 640px) {
+  .st-hud__btn {
+    width: 44px;
+    height: 44px;
+  }
+  .st-hud__chip {
+    height: 44px;
+  }
+}
+
+/* ── Top-left: scale + attribution, stacked by MapLibre (reserved corner). Bounded on the right so
+ * expanded attribution text wraps before it reaches the HUD column (44 px + 12 px gutters). ── */
+.st-map .maplibregl-ctrl-top-left {
+  right: 68px;
+}
+.maplibregl-ctrl-top-left .maplibregl-ctrl {
+  margin: 12px 0 0 12px;
+}
+.maplibregl-ctrl-top-left .maplibregl-ctrl + .maplibregl-ctrl {
+  margin-top: 6px;
+}
+.maplibregl-ctrl-scale {
+  background: var(--hud-surface);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--st-border-strong);
+  border-top: none;
+  color: var(--st-fg-muted);
+  font: 500 12px/16px var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px 1px;
+  border-radius: 0 0 6px 6px;
+}
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: var(--hud-surface);
+  color: var(--st-fg-muted);
+  font: 400 12px/18px var(--font-sans, inherit);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--st-fg-muted);
+}
+.st-map--dark .maplibregl-ctrl-attrib-button {
+  filter: invert(1) brightness(0.85);
+}
+
+/* ── Context loss ── */
+.st-map__lost {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  background: color-mix(in srgb, var(--st-surface) 94%, transparent);
+}
+.st-map__lost-title {
+  font: 600 17px/22px var(--font-display, inherit);
+  color: var(--st-fg);
+}
+.st-map__lost-body {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--st-fg-muted);
+  margin-bottom: 4px;
+}
+
+/* ── Beacon markers ──
+ * never set `position` on.st-marker (it is MapLibre's absolutely positioned marker root).
+ * Everything positioned lives inside.st-marker__body. */
+.st-marker {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  cursor: default;
+}
+.st-marker[role="button"] {
+  cursor: pointer;
+}
+.st-marker:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+.st-marker__body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.st-mk {
+  --tone: var(--st-fg-subtle);
+  --glow: color-mix(in srgb, var(--tone) 28%, transparent);
+  --core: 22px; /* 18 px dot + 2 px bg casing; ring 3 = 46 px inside the 48 px target */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.st-mk > span {
+  grid-area: 1 / 1;
+  border-radius: 999px;
+}
+.st-mk--sos {
+  --tone: var(--st-sos);
+  --glow: var(--st-sos-glow, color-mix(in srgb, var(--st-sos) 35%, transparent));
+}
+.st-mk--warning {
+  --tone: var(--st-warning);
+  --glow: var(--st-warning-glow, color-mix(in srgb, var(--st-warning) 30%, transparent));
+}
+.st-mk--accent {
+  --tone: var(--st-accent);
+  --glow: var(--st-accent-glow, color-mix(in srgb, var(--st-accent) 30%, transparent));
+}
+.st-mk--success {
+  --tone: var(--st-success);
+  --glow: var(--st-success-glow, color-mix(in srgb, var(--st-success) 30%, transparent));
+}
+.st-mk__glow {
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(closest-side, var(--glow) 0%, var(--glow) 40%, transparent 100%);
+}
+.st-mk__ring {
+  border: 1.5px solid var(--tone);
+}
+.st-mk__ring--1 {
+  width: calc(var(--core) * 1.35);
+  height: calc(var(--core) * 1.35);
+  opacity: 0.4;
+}
+.st-mk__ring--2 {
+  width: calc(var(--core) * 1.7);
+  height: calc(var(--core) * 1.7);
+  opacity: 0.22;
+}
+.st-mk__ring--3 {
+  width: calc(var(--core) * 2.1);
+  height: calc(var(--core) * 2.1);
+  opacity: 0.1;
+}
+.st-mk__core {
+  width: 18px;
+  height: 18px;
+  background: var(--tone);
+  box-shadow: 0 0 0 2px var(--st-bg);
+  transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.st-marker[role="button"]:hover .st-mk__core,
+.st-mk--selected .st-mk__core {
+  transform: scale(1.2);
+}
+.st-mk--selected .st-mk__ring--1 {
+  opacity: 0.8;
+  border-width: 2px;
+}
+/* Stale fix: hollow core, no glow. */
+.st-mk--stale .st-mk__core {
+  background: var(--st-bg);
+  box-shadow: inset 0 0 0 3px var(--tone), 0 0 0 2px var(--st-bg);
+}
+.st-mk--stale .st-mk__glow {
+  display: none;
+}
+/* Trail origin: a small hollow ring, no Beacon. */
+.st-mk--start .st-mk__core {
+  width: 12px;
+  height: 12px;
+  background: var(--st-bg);
+  box-shadow: inset 0 0 0 2px var(--st-fg-subtle);
+}
+
+/* The one perpetual animation: only an unacknowledged SOS, only without reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .st-mk--pulse .st-mk__ring,
+  .st-mk--pulse .st-mk__glow {
+    animation: st-mk-pulse 2400ms cubic-bezier(0.2, 0, 0, 1) infinite;
+  }
+  .st-mk--pulse .st-mk__ring--2 {
+    animation-delay: 160ms;
+  }
+  .st-mk--pulse .st-mk__ring--3 {
+    animation-delay: 320ms;
+  }
+}
+@keyframes st-mk-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.06;
+  }
+}
+
+.st-tooltip {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--st-surface-overlay);
+  color: var(--st-fg);
+  border: 1px solid var(--st-border);
+  border-radius: 10px;
+  box-shadow: var(--hud-shadow);
+  padding: 4px 10px;
+  font: 500 13px/18px var(--font-sans, inherit);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.st-marker:hover .st-tooltip,
+.st-marker:focus-visible .st-tooltip {
+  opacity: 1;
+}

@@ -1,0 +1,34 @@
+# Dev: `docker compose up -d db`            → Postgres on localhost:5432
+# Prod check: `docker compose --profile prod up --build` → the production image on http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: safetrack
+      POSTGRES_PASSWORD: safetrack
+      POSTGRES_DB: safetrack
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safetrack"]
+      interval: 3s
+      retries: 20
+
+  app:
+    profiles: ["prod"]
+    build: .
+    env_file: apps/api/.env
+    environment:
+      DATABASE_URL: postgresql://safetrack:safetrack@db:5432/safetrack
+      NODE_ENV: production
+      PORT: "3000"
+    ports:
+      - "8080:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata: {}
